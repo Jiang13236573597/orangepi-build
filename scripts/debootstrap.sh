@@ -469,7 +469,7 @@ prepare_partitions() {
 	# parttype[nfs] is empty
 
 	# metadata_csum and 64bit may need to be disabled explicitly when migrating to newer supported host OS releases
-	if [[ $HOSTRELEASE =~ buster|bullseye|bookworm|bionic|focal|jammy|noble|kinetic|sid ]]; then
+	if [[ $HOSTRELEASE =~ buster|bullseye|bookworm|trixie|bionic|focal|jammy|noble|plucky|resolute|kinetic|sid ]]; then
 		mkopts[ext4]="-q -m 2 -O ^64bit,^metadata_csum"
 	fi
 	# mkopts[fat] is empty
@@ -857,6 +857,8 @@ create_image()
 			--exclude='./sys/*' . | pv -p -b -r -s $(du -sb $SDCARD/ | cut -f1) -N "rootfs.tgz" | gzip -c > $destimg/${version}-rootfs.tgz
 	fi
 
+	[[ ${BOARDFAMILY} == "sophon-bm1688" ]] && write_uboot $SDCARD
+
 	# stage: rsync /boot
 	display_alert "Copying files to" "/boot"
 	echo -e "\nCopying files to [/boot]" >>"${DEST}"/${LOG_SUBPATH}/install.log
@@ -889,7 +891,7 @@ PRE_UPDATE_INITRAMFS
 	display_alert "Mount point" "$(echo -e "$freespace" | grep $MOUNT | head -1 | awk '{print $5}')" "info"
 
 	# stage: write u-boot
-	write_uboot $LOOP
+	[[ ${BOARDFAMILY} != "sophon-bm1688" ]] && write_uboot $LOOP
 
 	# fix wrong / permissions
 	chmod 755 $MOUNT
